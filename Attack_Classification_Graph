@@ -1,0 +1,71 @@
+import plotly.graph_objects as go
+import pandas as pd
+
+# Data preparation
+data = {
+    "Model Type": [
+        "AutoEncoder Attack Classification",
+        "SplitSafe Attack Classification",
+    ] * 15,  
+    "Accuracy (%)": [
+        67.50, 95.42,
+        67.73, 92.70,
+        70.74, 92.04,
+        68.19, 96.62,
+        65.88, 96.57,
+        67.92, 95.79,
+        71.20, 94.31,
+        69.12, 97.36,
+        70.00, 92.68,
+        69.40, 97.27,
+        70.00, 93.06,
+        69.07, 95.88,
+        69.03, 95.40,
+        68.38, 92.69,
+        67.87, 95.46,
+    ]
+}
+
+# Check if the lengths of both arrays are the same
+assert len(data["Model Type"]) == len(data["Accuracy (%)"]), "Arrays must have the same length"
+
+# Create a DataFrame
+df = pd.DataFrame(data)
+
+# Calculate mean accuracy for each model type
+mean_accuracy = df.groupby("Model Type")["Accuracy (%)"].mean()
+
+# Create the interactive bar chart
+fig = go.Figure()
+
+# Add the bar trace
+fig.add_trace(go.Bar(
+    x=mean_accuracy.index,
+    y=mean_accuracy.values,
+    text=mean_accuracy.values.round(2),  # Display accuracy values on top of bars
+    textposition="outside",  # Position text outside bars
+    marker=dict(color='skyblue', line=dict(color='black', width=1))
+))
+
+# Update layout for better readability and interactivity
+fig.update_layout(
+    title="Attack Classification Accuracy",
+    xaxis_title="Model Type",
+    yaxis_title="Mean Accuracy (%)",
+    xaxis=dict(
+        tickangle=0,  # Keep x-axis labels horizontal
+        tickfont=dict(size=12, family="Arial", weight="bold"),  # Bold x-axis tick labels
+        automargin=True
+    ),
+    yaxis=dict(
+        title_font=dict(size=14, family="Arial", color="black", weight="bold"),  # Bold y-axis title
+        tickfont=dict(size=12, weight="bold"),  # Bold y-axis tick labels
+    ),
+    template="plotly_white",
+    margin=dict(l=40, r=40, t=50, b=100),  # Adjust margins for better spacing
+    height=500,
+    width=650  # Adjust chart width
+)
+
+# Show the plot
+fig.show()
