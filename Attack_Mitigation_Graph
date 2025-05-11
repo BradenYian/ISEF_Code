@@ -1,0 +1,59 @@
+import plotly.graph_objects as go
+import pandas as pd
+
+# Data preparation
+data = {
+    "Model Type": [
+        "Broad Adversarial Training (Control)",
+        "SplitSafe Mitigation",
+        "No Adversarial Training Model"
+    ],
+    "Accuracy (%)": [
+        74.14, 85.17, 27.25
+    ]
+}
+
+# Create a DataFrame
+df = pd.DataFrame(data)
+
+# Split labels into main part and parenthetical part for custom formatting
+labels = [
+    "Broad Adversarial Training (Control)",
+    "SplitSafe Mitigation",
+    "No Adversarial Training Model"
+]
+
+# Create the interactive bar chart
+fig = go.Figure()
+
+# Add the bar trace
+fig.add_trace(go.Bar(
+    x=labels,  # Use the modified labels with line breaks
+    y=df["Accuracy (%)"],
+    text=df["Accuracy (%)"].round(2),  # Display accuracy values on top of bars
+    textposition="outside",  # Position text outside bars
+    marker=dict(color='skyblue', line=dict(color='black', width=1))
+))
+
+# Update layout for better readability and interactivity
+fig.update_layout(
+    title="Mean Accuracy by Mitigation Method",
+    xaxis=dict(
+        title="Model Type",
+        tickangle=0,  # Keep x-axis labels horizontal
+        tickfont=dict(size=12, family="Arial", weight="bold"),  # Bold tick labels
+        automargin=True
+    ),
+    yaxis=dict(
+        title="Mean Accuracy (%)",
+        title_font=dict(size=14, family="Arial", weight="bold"),  # Bold y-axis title
+        tickfont=dict(size=12)
+    ),
+    template="plotly_white",
+    margin=dict(l=40, r=40, t=50, b=150),  # Adjust bottom margin for multiline labels
+    height=600,
+    width=1000  # Adjust chart width
+)
+
+# Show the plot
+fig.show()
