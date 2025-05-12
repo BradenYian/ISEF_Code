@@ -100,21 +100,7 @@ import os
 import pandas as pd
 
 def compute_difference_images_from_df(df, scale_factor=3.0):
-    """
-    Compute difference images by subtracting each attack image from its corresponding clean image.
 
-    Args:
-        df: Pandas DataFrame containing 'filepath' (image paths) and 'attack' (attack labels).
-        scale_factor: Factor to scale the difference images for better visualization.
-
-    Returns:
-        - difference_images: Computed raw difference images.
-        - clipped_difference_images: Clipped difference images for visualization.
-        - original_images: Clean images from the dataset.
-        - adversarial_images: Adversarial images from the dataset.
-        - attack_labels: Attack labels assigned based on the file naming convention.
-        - scale_factor: Scaling factor used for visualization.
-    """
 
     # Dictionary to store clean images for each base identifier
     clean_images = {}
@@ -160,8 +146,7 @@ data_attack_classifier['label_attack'] = data_attack_classifier['label'].astype(
 data_attack_classifier_train, data_attack_classifier_test = train_test_split(data_attack_classifier, test_size=0.2, random_state=seed, shuffle=True, stratify=data_attack_classifier['label_attack'])
 # Define and train a model on difference images
 input_shape = (224, 224, 3) #EfficientNetV2B0 model input shape
-'''
-# ✅ Function to create the EfficientNet model
+
 def create_difference_image_model(num_classes):
     base_model = efficientnet_v2.EfficientNetV2B0(input_shape=(224,224,3), include_top=False, weights='imagenet')
     base_model.trainable = False  # Freeze base model to use pre-trained features
@@ -245,4 +230,4 @@ difference_model.save(model_save_path)
 
 print(f"Model saved successfully at {model_save_path}")
 
-'''
+
