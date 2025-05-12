@@ -38,7 +38,6 @@ from tqdm import tqdm
 import cv2
 import os
 batch_size = 128
-#def generate_aligned_adversarial_examples(model_fn, data_attack_classifier, data_adversarial, model):
 
 def process_dataframe(df, dataset_name, save_dir):
 
@@ -70,7 +69,6 @@ def process_dataframe(df, dataset_name, save_dir):
               img_path = one_attack.iloc[batch_size*i + j, 0]
               image_labels.append(one_attack.iloc[batch_size*i + j, 1])
 
-              # Load and preprocess image
               original_image = cv2.imread(img_path)
               original_image = cv2.resize(original_image, (224, 224))  # Ensure correct size
               original_image = original_image.astype(np.float32) / 255.0  # Normalize
@@ -78,13 +76,11 @@ def process_dataframe(df, dataset_name, save_dir):
             print(image_labels)
             image_labels = to_categorical(image_labels, num_classes=10)
 
-            # Generate adversarial image
             if attack_method in attack_methods:
                 adversarial_image = attack_methods[attack_method](model_fn, np.array(original_images), image_labels)
             else:
                 raise ValueError(f"Unknown attack method: {attack_method}")
 
-            # Convert adversarial image back to saveable format
             adversarial_image = adversarial_image * 255.0
             adversarial_image = np.clip(adversarial_image, 0, 255).astype(np.uint8)
 
@@ -93,18 +89,13 @@ def process_dataframe(df, dataset_name, save_dir):
               if batch_size*i + j >= len(one_attack):
                 break
               index = one_attack.index[batch_size*i + j]
- #             print(index)
               save_path = os.path.join(save_dir, f"cifar{index:05d}_{attack_method.lower()}.png")
               cv2.imwrite(save_path, adversarial_image)'''
 
-    # Process both datasets and store results in separate directories
 process_dataframe(data_attack_classifier, "train", "attacked_classifier_attacked")
 process_dataframe(data_adversarial, "test", "data_adversarial_attacked")
 
 
-# Example usage:
-# aligned_examples = generate_aligned_adversarial_examples(model_fn, data_attack_classifier, data_adversarial, cifar10_model)
-# Define CIFAR-10 class mapping (string labels to numerical class indices)
 cifar10_class_mapping = {
     'airplane': 0,
     'automobile': 1,
@@ -118,23 +109,20 @@ cifar10_class_mapping = {
     'truck': 9
 }
 
-# Convert labels in both dataframes to integer class indices
 data_attack_classifier['label'] = data_attack_classifier['label'].map(cifar10_class_mapping)
 data_adversarial['label'] = data_adversarial['label'].map(cifar10_class_mapping)
 cifar10_model = tf.keras.models.load_model("EfficientNetV2BaseModel93.keras")
 import tensorflow as tf
 
-# Load the saved model
 
-# Define the model function using the loaded model
 def model_fn(x):
     return cifar10_model(x)
 
 
 
 aligned_examples = generate_aligned_adversarial_examples(
-    model_fn,                # Callable wrapper for the model
-    data_attack_classifier,  # Dataframe containing classifier attack data
-    data_adversarial,        # Dataframe containing adversarial dataset
-    cifar10_model            # Trained CIFAR-10 model
+    model_fn,               
+    data_attack_classifier, 
+    data_adversarial,       
+    cifar10_model           
 )
