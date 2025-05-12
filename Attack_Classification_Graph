@@ -1,7 +1,6 @@
 import plotly.graph_objects as go
 import pandas as pd
 
-# Data preparation
 data = {
     "Model Type": [
         "AutoEncoder Attack Classification",
@@ -26,19 +25,13 @@ data = {
     ]
 }
 
-# Check if the lengths of both arrays are the same
 assert len(data["Model Type"]) == len(data["Accuracy (%)"]), "Arrays must have the same length"
 
-# Create a DataFrame
 df = pd.DataFrame(data)
-
-# Calculate mean accuracy for each model type
 mean_accuracy = df.groupby("Model Type")["Accuracy (%)"].mean()
 
-# Create the interactive bar chart
 fig = go.Figure()
 
-# Add the bar trace
 fig.add_trace(go.Bar(
     x=mean_accuracy.index,
     y=mean_accuracy.values,
@@ -47,7 +40,6 @@ fig.add_trace(go.Bar(
     marker=dict(color='skyblue', line=dict(color='black', width=1))
 ))
 
-# Update layout for better readability and interactivity
 fig.update_layout(
     title="Attack Classification Accuracy",
     xaxis_title="Model Type",
@@ -67,5 +59,4 @@ fig.update_layout(
     width=650  # Adjust chart width
 )
 
-# Show the plot
 fig.show()
