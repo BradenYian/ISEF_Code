@@ -23,8 +23,6 @@ np.random.seed(seed)
 tf.random.set_seed(seed)
 (train_data, train_label), (test_data, test_label) = cifar10.load_data()
 
-#train_label = to_categorical(train_label)
-#test_label = to_categorical(test_label)
 train_data = train_data.astype("float32")
 test_data = test_data.astype("float32")
 #EfficientNetV2 models expect their inputs to be float tensors of pixels with values in the [0-255] range.
@@ -37,7 +35,6 @@ import cv2
 train_data.shape
 import os
 
-# Create the directory if it doesn't exist
 
 import glob
 files = sorted([i for i in glob.glob("cifar//*")])
@@ -81,7 +78,7 @@ from tensorflow.keras.preprocessing.image import ImageDataGenerator
 
 
 
-batch_size = 256 #maybe you want to try making this higher like sqrt of 37500
+batch_size = 256 
 target_size = (224,224)
 train_gen = ImageDataGenerator(rotation_range=15, width_shift_range=0.2, zoom_range=0.2, horizontal_flip=True)
 train_generator = train_gen.flow_from_dataframe(
@@ -127,9 +124,6 @@ def create_autoencoder_with_accuracy(input_shape):
 
 autoencoder = create_autoencoder_with_accuracy(input_shape=(224, 224, 3))
 
-
-
-# Train Autoencoder and Track Metrics
 history = autoencoder.fit(
     train_generator,
     validation_data=valid_generator,
@@ -147,12 +141,10 @@ plt.ylabel('Loss/Accuracy')
 plt.legend()
 plt.grid()
 plt.show()
-# Extract encoder
+
 encoder = tf.keras.Model(inputs=autoencoder.input, outputs=autoencoder.get_layer(index=3).output)
 
-# Compute Reconstruction Errors and Features
-# Compute Reconstruction Errors and Features
-# Compute Reconstruction Errors and Activation Anomalies
+
 def compute_reconstruction_error(autoencoder, x):
     reconstructed = autoencoder.predict(x)
     return np.mean(np.square(x - reconstructed), axis=(1, 2, 3))  # Reconstruction error per sample
