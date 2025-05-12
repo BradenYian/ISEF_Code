@@ -12,7 +12,6 @@ import matplotlib.pyplot as plt
 from art.attacks.evasion import FastGradientMethod, CarliniL2Method, ProjectedGradientDescent, DeepFool, BasicIterativeMethod
 from cleverhans.tf2.attacks import carlini_wagner_l2
 from sklearn.model_selection import train_test_split
-# Load CIFAR-10 dataset
 
 attack_labels = ['FGSM', 'PGD', 'Custom C&W', 'Custom DeepFool', 'BIM', 'Clean']
 
@@ -46,7 +45,6 @@ import cv2
 train_data.shape
 import os
 
-# Create the directory if it doesn't exist
 
 import glob
 files = sorted([i for i in glob.glob("cifar//*")])
@@ -78,19 +76,7 @@ def generate_clean_filenames(filename):
   return "attacked_classifier_attacked\\" + prefix[0] + "_Clean.png"
 data_attack_classifier['clean_file'] = data_attack_classifier['filepath'].apply(generate_clean_filenames)
 
-###Added Code
-def generate_attacked_filenames(filename, attack):
-  folders = filename.split("\\")
-  prefix = folders[1].split(".")
-  return "data_adversarial_attacked\\" + prefix[0] + "_" + attack + "." + prefix[1]
 
-data_adversarial['attacked_file'] = data_adversarial.apply(lambda x: generate_attacked_filenames(x['filepath'], x['attack']), axis=1)
-def generate_clean_filenames(filename):
-  folders = filename.split("\\")
-  prefix = folders[1].split(".")
-  return "data_adversarial_attacked\\" + prefix[0] + "_Clean.png"
-data_adversarial['clean_file'] = data_adversarial['filepath'].apply(generate_clean_filenames)
-###
 
 from sklearn.utils import shuffle
 
@@ -100,8 +86,6 @@ import os
 import pandas as pd
 
 def compute_difference_images_from_df(df, scale_factor=3.0):
-
-
     # Dictionary to store clean images for each base identifier
     clean_images = {}
 
@@ -114,9 +98,6 @@ def compute_difference_images_from_df(df, scale_factor=3.0):
 
     # Sort DataFrame by filepath to ensure order
     df = df.sort_values(by="filepath")
-
-
-
     # Step 2: Compute difference images
     for index, row in tqdm(df.iterrows()):
         attacked_image = cv2.imread(row['attacked_file'])
@@ -125,14 +106,6 @@ def compute_difference_images_from_df(df, scale_factor=3.0):
         folders = row['attacked_file'].split('\\')
         cv2.imwrite('difference_images\\'+ folders[1], diff_img)
 
-
-
-
-
-
-
-# Compute and shuffle difference images
-# Compute and shuffle difference images for training data
 compute_difference_images_from_df(
     data_adversarial, scale_factor=3.0
 )
@@ -160,19 +133,11 @@ def create_difference_image_model(num_classes):
     
     return keras_model
 
-
-
-#model.summary()
-#print("\n")
-
-# Callbacks
 from tensorflow.keras.callbacks import EarlyStopping, ReduceLROnPlateau
 
-# Define callbacks
 early_stopping = EarlyStopping(monitor='val_loss', patience=5, restore_best_weights=True)
 reduce_lr = ReduceLROnPlateau(monitor='val_loss', factor=0.5, patience=3, min_lr=1e-6)
 
-# Data Augmentation for Difference Images
 from tensorflow.keras.preprocessing.image import ImageDataGenerator
 
 
@@ -202,7 +167,6 @@ valid_generator = valid_gen.flow_from_dataframe(
 
 
 
-# Train the difference image model with augmented difference images
 difference_model = create_difference_image_model(num_classes=len(attack_labels))
 plateau = ReduceLROnPlateau(monitor="val_loss", factor=0.7, patience=1, verbose=1)
 earlystopping = EarlyStopping(monitor="val_loss", patience=3, verbose=1)
@@ -219,13 +183,10 @@ history = difference_model.fit(train_generator,
                    )
 import os
 
-# Define a directory to save the model
 model_save_path = "saved_models/difference_image_model.keras"
 
-# Ensure the directory exists
 os.makedirs(os.path.dirname(model_save_path), exist_ok=True)
 
-# Save the model in the new Keras format
 difference_model.save(model_save_path)
 
 print(f"Model saved successfully at {model_save_path}")
