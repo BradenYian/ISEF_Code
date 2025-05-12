@@ -5,9 +5,6 @@ from cleverhans.tf2.attacks.projected_gradient_descent import projected_gradient
 from cleverhans.tf2.attacks.basic_iterative_method import basic_iterative_method
 def custom_cw_l2_attack(model_fn, x, y, model):
     x = tf.convert_to_tensor(x, dtype=tf.float32)
-
-    # Ensure `y` is correctly one-hot encoded with shape [batch_size, num_classes]
-    y = tf.convert_to_tensor(y, dtype=tf.float32)  # Convert to tensor
     if len(y.shape) == 3:
         y = tf.squeeze(y, axis=1)  # Remove the extra dimension
 
