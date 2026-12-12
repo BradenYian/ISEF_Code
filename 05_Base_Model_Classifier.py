@@ -19,11 +19,10 @@ seed = 2022
 np.random.seed(seed)
 tf.random.set_seed(seed)
 (train_data, train_label), (test_data, test_label) = cifar10.load_data()
-#train_label = to_categorical(train_label)
-#test_label = to_categorical(test_label)
+
 train_data = train_data.astype("float32")
 test_data = test_data.astype("float32")
-#EfficientNetV2 models expect their inputs to be float tensors of pixels with values in the [0-255] range.
+
 cifar10_classes = ["airplane", "automobile", "bird", "cat", "deer", "dog", "frog", "horse", "ship", "truck"]
 train_labels_list = [cifar10_classes[x[0]] for x in train_label]
 test_labels_list = [cifar10_classes[x[0]] for x in test_label]
@@ -34,11 +33,11 @@ for i, image in enumerate(train_data):
 import glob
 files = sorted([i for i in glob.glob("cifar//*")])
 dataframe = pd.DataFrame({"filepath":files, "label":train_labels_list})
-#dataframe
+
 import glob
 files = sorted([i for i in glob.glob("cifar//*")])
 dataframe = pd.DataFrame({"filepath":files, "label":train_labels_list})
-#dataframe
+
 data_temp, data_extra = train_test_split(dataframe, test_size=0.04, random_state=seed, shuffle=True, stratify=dataframe['label'])
 data_temp, data_adversarial = train_test_split(data_temp, test_size=0.375, random_state=seed, shuffle=True, stratify=data_temp['label'])
 data_base, data_attack_classifier = train_test_split(data_temp, test_size=0.4, random_state=seed, shuffle=True, stratify=data_temp['label'])
@@ -71,7 +70,7 @@ sorted_test_df = []
 for attack in attack_labels:
   sorted_test_df.append(test_df[test_df['attack'] == attack])
 sorted_test_df = pd.concat(sorted_test_df)
-batch_size = 32 #maybe you want to try making this higher like sqrt of 37500
+batch_size = 32 
 target_size = (224,224)
 
 train_gen = ImageDataGenerator(rotation_range=15, width_shift_range=0.2, zoom_range=0.2, horizontal_flip=True)
@@ -82,7 +81,7 @@ train_generator = train_gen.flow_from_dataframe(
     target_size=target_size,
     batch_size=batch_size,
 )
-batch_size = 32 #maybe you want to try making this higher like sqrt of 37500
+batch_size = 32 
 target_size = (224,224)
 
 valid_gen = ImageDataGenerator()
@@ -94,7 +93,7 @@ valid_generator = valid_gen.flow_from_dataframe(
     batch_size=batch_size,
     shuffle=False
 )
-input_shape = (224, 224, 3) #EfficientNetV2B0 model input shape
+input_shape = (224, 224, 3) 
 num_classes = 10
 
 def build_model():
