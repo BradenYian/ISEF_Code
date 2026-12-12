@@ -15,11 +15,11 @@ from sklearn.model_selection import train_test_split
 
 attack_labels = ['FGSM', 'PGD', 'Custom C&W', 'Custom DeepFool', 'BIM', 'Clean']
 
-input_shape = (224, 224, 3) #EfficientNetV2B0 model input shape
+input_shape = (224, 224, 3) 
 
 def create_difference_image_model(num_classes):
     base_model = efficientnet_v2.EfficientNetV2B0(input_shape=(224,224,3), include_top=False, weights='imagenet')
-    base_model.trainable = False  # Freeze base model to use pre-trained features
+    base_model.trainable = False  
 
     keras_model = Sequential([
         base_model,
@@ -40,7 +40,7 @@ from tensorflow.keras.preprocessing.image import ImageDataGenerator
 
 
 
-batch_size = 256 #maybe you want to try making this higher like sqrt of 37500
+batch_size = 256 
 target_size = (224,224)
 
 train_gen = ImageDataGenerator(rotation_range=15, width_shift_range=0.2, zoom_range=0.2, horizontal_flip=True)
