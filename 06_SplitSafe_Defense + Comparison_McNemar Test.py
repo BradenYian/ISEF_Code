@@ -3,11 +3,7 @@ import numpy as np
 from sklearn.metrics import accuracy_score
 import os
 from tensorflow.keras.preprocessing.image import ImageDataGenerator
-
-import numpy as np
-import pandas as pd
 import matplotlib.pyplot as plt
-
 import glob
 import tensorflow as tf
 from tensorflow.keras.datasets import cifar10
@@ -18,18 +14,12 @@ from tqdm import tqdm
 from cleverhans.tf2.attacks.fast_gradient_method import fast_gradient_method
 from cleverhans.tf2.attacks.projected_gradient_descent import projected_gradient_descent
 from cleverhans.tf2.attacks.basic_iterative_method import basic_iterative_method
-
-
 from art.attacks.evasion import FastGradientMethod, CarliniL2Method, ProjectedGradientDescent, DeepFool, BasicIterativeMethod
 from cleverhans.tf2.attacks import carlini_wagner_l2
 from sklearn.model_selection import train_test_split
 from collections import Counter
+import cv2
 
-from sklearn.model_selection import train_test_split
-from sklearn.metrics import accuracy_score
-import numpy as np
-import pandas as pd
-import matplotlib.pyplot as plt
 seed = 2022
 np.random.seed(seed)
 tf.random.set_seed(seed)
@@ -43,7 +33,7 @@ train_labels_list = [cifar10_classes[x[0]] for x in train_label]
 test_labels_list = [cifar10_classes[x[0]] for x in test_label]
 
 
-import cv2
+
 train_data.shape
 
 files = sorted([i for i in glob.glob("cifar//*")])
@@ -93,11 +83,6 @@ import cv2
 print(data_attack_classifier)
 print(data_adversarial)
 
-
-import os
-import numpy as np
-import tensorflow as tf
-from sklearn.metrics import accuracy_score
 
 
 base_model_path = r"C:\Users\eyian\Downloads\EfficientNetV2BaseModel (1).keras"
