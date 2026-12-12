@@ -12,7 +12,7 @@ import pandas as pd
 import matplotlib.pyplot as plt
 from tqdm import tqdm
 import glob
-
+import os
 import pandas as pd
 import numpy as np
 import cv2
@@ -25,21 +25,16 @@ tf.random.set_seed(seed)
 
 train_data = train_data.astype("float32")
 test_data = test_data.astype("float32")
-#EfficientNetV2 models expect their inputs to be float tensors of pixels with values in the [0-255] range.
+
 cifar10_classes = ["airplane", "automobile", "bird", "cat", "deer", "dog", "frog", "horse", "ship", "truck"]
 train_labels_list = [cifar10_classes[x[0]] for x in train_label]
 test_labels_list = [cifar10_classes[x[0]] for x in test_label]
 
-
-import cv2
 train_data.shape
-import os
 
-
-import glob
 files = sorted([i for i in glob.glob("cifar//*")])
 dataframe = pd.DataFrame({"filepath":files, "label":train_labels_list})
-#dataframe
+
 data_temp, data_extra = train_test_split(dataframe, test_size=0.04, random_state=seed, shuffle=True, stratify=dataframe['label'])
 data_temp, data_adversarial = train_test_split(data_temp, test_size=0.375, random_state=seed, shuffle=True, stratify=data_temp['label'])
 data_base, data_attack_classifier = train_test_split(data_temp, test_size=0.4, random_state=seed, shuffle=True, stratify=data_temp['label'])
@@ -71,11 +66,9 @@ def generate_diff_filenames(filename):
 data_attack_classifier['diff_file'] = data_attack_classifier['attacked_file'].apply(generate_diff_filenames)
 data_attack_classifier['label_attack'] = data_attack_classifier['label'].astype(str) + "_" + data_attack_classifier['attack']
 train_df, test_df = train_test_split(data_attack_classifier, test_size=0.2, random_state=seed, shuffle=True, stratify=data_attack_classifier['label_attack'])
-# Define and train a model on difference images
-input_shape = (224, 224, 3) #EfficientNetV2B0 model input shape
+
+input_shape = (224, 224, 3) 
 from tensorflow.keras.preprocessing.image import ImageDataGenerator
-
-
 
 
 batch_size = 256 
@@ -147,21 +140,21 @@ encoder = tf.keras.Model(inputs=autoencoder.input, outputs=autoencoder.get_layer
 
 def compute_reconstruction_error(autoencoder, x):
     reconstructed = autoencoder.predict(x)
-    return np.mean(np.square(x - reconstructed), axis=(1, 2, 3))  # Reconstruction error per sample
+    return np.mean(np.square(x - reconstructed), axis=(1, 2, 3)) 
 
 def subset_scanning(encoder, x, threshold=0.5):
-    activations = encoder.predict(x)  # Encoder activations
-    anomaly_score = np.mean(activations, axis=(1, 2, 3))  # Average activation per sample
+    activations = encoder.predict(x)  
+    anomaly_score = np.mean(activations, axis=(1, 2, 3)) 
     return anomaly_score
 
-# Compute features for training and testing
+
 train_reconstruction_errors = compute_reconstruction_error(autoencoder, x_train_combined)
 test_reconstruction_errors = compute_reconstruction_error(autoencoder, x_test_combined)
 
 train_activation_anomalies = subset_scanning(encoder, x_train_combined)
 test_activation_anomalies = subset_scanning(encoder, x_test_combined)
 
-# Combine features for classification
+
 train_features = np.column_stack((train_reconstruction_errors, train_activation_anomalies))
 test_features = np.column_stack((test_reconstruction_errors, test_activation_anomalies))
 
