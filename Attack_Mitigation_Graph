@@ -1,7 +1,7 @@
 import plotly.graph_objects as go
 import pandas as pd
 
-# Data preparation
+
 data = {
     "Model Type": [
         "Broad Adversarial Training (Control)",
@@ -16,17 +16,17 @@ data = {
 # Create a DataFrame
 df = pd.DataFrame(data)
 
-# Split labels into main part and parenthetical part for custom formatting
+
 labels = [
     "Broad Adversarial Training (Control)",
     "SplitSafe Mitigation",
     "No Adversarial Training Model"
 ]
 
-# Create the interactive bar chart
+
 fig = go.Figure()
 
-# Add the bar trace
+
 fig.add_trace(go.Bar(
     x=labels,  # Use the modified labels with line breaks
     y=df["Accuracy (%)"],
@@ -35,7 +35,7 @@ fig.add_trace(go.Bar(
     marker=dict(color='skyblue', line=dict(color='black', width=1))
 ))
 
-# Update layout for better readability and interactivity
+
 fig.update_layout(
     title="Mean Accuracy by Mitigation Method",
     xaxis=dict(
@@ -55,5 +55,5 @@ fig.update_layout(
     width=1000  # Adjust chart width
 )
 
-# Show the plot
+
 fig.show()
