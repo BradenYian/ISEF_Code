@@ -13,7 +13,7 @@ data = {
     ]
 }
 
-# Create a DataFrame
+
 df = pd.DataFrame(data)
 
 
