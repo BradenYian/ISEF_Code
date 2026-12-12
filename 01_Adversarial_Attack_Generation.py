@@ -6,7 +6,7 @@ from cleverhans.tf2.attacks.basic_iterative_method import basic_iterative_method
 def custom_cw_l2_attack(model_fn, x, y, model):
     x = tf.convert_to_tensor(x, dtype=tf.float32)
     if len(y.shape) == 3:
-        y = tf.squeeze(y, axis=1)  # Remove the extra dimension
+        y = tf.squeeze(y, axis=1)  
 
     delta = tf.Variable(tf.zeros_like(x), trainable=True)
     optimizer = tf.keras.optimizers.Adam(learning_rate=0.01)
@@ -16,10 +16,10 @@ def custom_cw_l2_attack(model_fn, x, y, model):
             x_adv = tf.tanh(x + delta) / 2 + 0.5
             logits = model_fn(x_adv)
 
-            # Ensure logits has the correct shape
+           
             logits = tf.reshape(logits, [tf.shape(logits)[0], -1])
 
-            real = tf.reduce_sum(y * logits, axis=1)  # Fix: Ensure correct shape
+            real = tf.reduce_sum(y * logits, axis=1)  
             other = tf.reduce_max((1 - y) * logits, axis=1)
 
             loss1 = tf.maximum(real - other + 0.2, 0)  # confidence = 0.2
@@ -70,8 +70,8 @@ def process_dataframe(df, dataset_name, save_dir):
               image_labels.append(one_attack.iloc[batch_size*i + j, 1])
 
               original_image = cv2.imread(img_path)
-              original_image = cv2.resize(original_image, (224, 224))  # Ensure correct size
-              original_image = original_image.astype(np.float32) / 255.0  # Normalize
+              original_image = cv2.resize(original_image, (224, 224))  
+              original_image = original_image.astype(np.float32) / 255.0  
               original_images.append(original_image)
             print(image_labels)
             image_labels = to_categorical(image_labels, num_classes=10)
@@ -84,13 +84,13 @@ def process_dataframe(df, dataset_name, save_dir):
             adversarial_image = adversarial_image * 255.0
             adversarial_image = np.clip(adversarial_image, 0, 255).astype(np.uint8)
 
-              # Save adversarial image with attack method in the filename
+          
             for j in range(batch_size):
               if batch_size*i + j >= len(one_attack):
                 break
               index = one_attack.index[batch_size*i + j]
               save_path = os.path.join(save_dir, f"cifar{index:05d}_{attack_method.lower()}.png")
-              cv2.imwrite(save_path, adversarial_image)'''
+              cv2.imwrite(save_path, adversarial_image)
 
 process_dataframe(data_attack_classifier, "train", "attacked_classifier_attacked")
 process_dataframe(data_adversarial, "test", "data_adversarial_attacked")
